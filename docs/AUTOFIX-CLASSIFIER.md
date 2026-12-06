@@ -16,7 +16,7 @@ displays them in the UI.
 Before any issue enters classification, the `fetchAutofixData()` function
 builds a JQL query. Project and pipeline-label filters are always included;
 the component-exclusion clause is added only when `autofixExcludedComponents`
-is nonempty, and the updated-after clause only when `autofixCreatedAfter`
+is nonempty, and the created-after clause only when `autofixCreatedAfter`
 has a value:
 
 | Filter | Source | Default |
@@ -24,7 +24,7 @@ has a value:
 | **Project scope** | `config.autofixProjects` | `['AIPCC', 'RHOAIENG']` |
 | **Pipeline labels** | `ALL_PIPELINE_LABELS` (union of `TRIAGE_LABELS` + `AUTOFIX_LABELS`) | See §2 |
 | **Component exclusion** | `config.autofixExcludedComponents` | `['Enclave', 'agentic-sdlc']` |
-| **Updated-on-or-after date** | `config.autofixCreatedAfter` (retained settings key) | `null` (no date floor) |
+| **Created-after date** | `config.autofixCreatedAfter` | `null` (no date floor) |
 
 All config values are validated against JQL injection (`validateJqlSafeString`
 in `modules/ai-impact/server/config.js`).
@@ -35,7 +35,7 @@ in `modules/ai-impact/server/config.js`).
 project IN ("AIPCC", "RHOAIENG")
   AND labels IN ("jira-triage-pending", "jira-triage-missing-info", …all 15 labels…)
   [AND (component IS EMPTY OR component NOT IN ("Enclave", "agentic-sdlc")) — when autofixExcludedComponents is nonempty]
-  [AND updated >= "<date>" — when autofixCreatedAfter is set]
+  [AND created >= "<date>" — when autofixCreatedAfter is set]
 ORDER BY created DESC
 ```
 

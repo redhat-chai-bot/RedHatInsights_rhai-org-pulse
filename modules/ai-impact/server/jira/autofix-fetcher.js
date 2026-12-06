@@ -319,8 +319,7 @@ async function fetchAutofixData(jiraRequest, config) {
     jql += ` AND (component is EMPTY OR component NOT IN (${excluded}))`;
   }
   if (autofixCreatedAfter) {
-    // Keep the persisted setting name while applying it to the reporting date.
-    jql += ` AND updated >= "${autofixCreatedAfter}"`;
+    jql += ` AND created >= "${autofixCreatedAfter}"`;
   }
   jql += ' ORDER BY created DESC';
 

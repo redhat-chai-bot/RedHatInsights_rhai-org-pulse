@@ -12,21 +12,25 @@ const {
 } = require('../../server/jira/autofix-fetcher')
 
 describe('fetchAutofixData', () => {
-  it('collects old issues updated after the configured date floor', async () => {
+  it('uses Created for the configured collection date floor', async () => {
+    const dateFloor = '2026-05-01'
     const issues = [
-      { key: 'TEST-1', fields: { created: '2026-01-01', updated: '2026-06-01', labels: ['jira-autofix-review'] } },
-      { key: 'TEST-2', fields: { created: '2026-01-01', updated: '2026-02-01', labels: ['jira-autofix-review'] } }
+      { key: 'TEST-1', fields: { created: dateFloor, updated: '2026-06-01', labels: ['jira-autofix-review'] } },
+      { key: 'TEST-2', fields: { created: '2026-01-01', updated: '2026-06-01', labels: ['jira-autofix-review'] } }
     ]
     const jiraRequest = vi.fn(async path => {
       const params = new URL(path, 'https://jira.example.test').searchParams
+      const jql = params.get('jql')
       expect(params.get('fields').split(',')).toContain('updated')
-      const [, field, floor] = params.get('jql').match(/\b(created|updated) >= "([^"]+)"/)
-      return { issues: issues.filter(issue => issue.fields[field] >= floor), isLast: true }
+      expect(jql).toContain(`AND created >= "${dateFloor}"`)
+      expect(jql).not.toContain('AND updated >=')
+      expect(jql).toMatch(/ORDER BY created DESC$/)
+      return { issues: issues.filter(issue => issue.fields.created >= dateFloor), isLast: true }
     })
 
     expect(await fetchAutofixData(jiraRequest, {
-      autofixProjects: ['TEST'], autofixCreatedAfter: '2026-05-01'
-    })).toMatchObject([{ key: 'TEST-1', created: '2026-01-01', updated: '2026-06-01' }])
+      autofixProjects: ['TEST'], autofixCreatedAfter: dateFloor
+    })).toMatchObject([{ key: 'TEST-1', created: dateFloor, updated: '2026-06-01' }])
   })
 })
 
